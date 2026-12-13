@@ -1,0 +1,4 @@
+Model,Accuracy,Spam Precision,Spam Recall,Spam F1-Score,ROC-AUC
+Linear SVM,0.991,0.9929,0.9396,0.9655,0.9878
+Naive Bayes,0.9892,1.0,0.9195,0.958,0.9893
+Logistic Regression,0.9883,0.9928,0.9195,0.9547,0.9914
