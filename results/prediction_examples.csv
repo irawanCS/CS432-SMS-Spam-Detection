@@ -1,7 +1,7 @@
 Message,Predicted_Label,Target_Code
 "Congratulations! You won a $1,000 Walmart gift card. Click here to claim now!",Spam,1
 "Hey, are we still meeting at the library at 3 PM today?",Ham,0
-URGENT: Your bank account has been suspended. Verify your PIN immediately.,Ham,0
+URGENT: Your bank account has been suspended. Verify your PIN immediately.,Spam,1
 Can you send me the notes from today's lecture?,Ham,0
 Free entry in 2 a wkly comp to win FA Cup final tkts! Text WIN to 87121.,Spam,1
 I'll call you back once I finish my class.,Ham,0
