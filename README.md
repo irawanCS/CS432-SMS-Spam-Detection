@@ -9,8 +9,8 @@ An English SMS classifier using text normalization, TF-IDF, Multinomial Naive Ba
 |------|---------|----------------|
 | Part 1 | Rawan | Introduction & Dataset Analysis |
 | Part 2 | Reem | Data Preprocessing & NLP |
-| Part 3 | Jouri | Algorithms & Model Training |
-| Part 4 | Maryam | Model Evaluation & Results |
+| Part 3 | Jory | Algorithms & Model Training |
+| Part 4 | Mariam | Model Evaluation & Results |
 | Part 5 | Aliyah | System Implementation, Ethics & Integration |
 
 ## Files
@@ -20,24 +20,30 @@ An English SMS classifier using text normalization, TF-IDF, Multinomial Naive Ba
 - `preprocessing.py`: shared normalization and vectorizer configuration.
 - `evaluate.py`: evaluates saved models on the reproducible cleaned test split.
 - `app.py`: Streamlit interface.
-- `models/`: trained models; `best_model.joblib` is the selected Naive Bayes pipeline.
+- `models/`: trained models; `best_model.joblib` is the selected Linear SVM pipeline.
 - `results/`: comparison CSV, prediction examples, and confusion matrix.
 - `figures/`: dataset and evaluation visualizations.
 - `CS432_Report.docx`: project report.
 - `CS432_Presentation.pptx`: project presentation.
 
-## Setup (Windows PowerShell)
+## Google Colab
 
-Open the repository folder in VS Code and run:
+[Open the project in Google Colab](https://colab.research.google.com/github/irawanCS/CS432-SMS-Spam-Detection/blob/main/SMS_Spam_Detection.ipynb)
 
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+Use Runtime → Run all on CPU. The first cell checks the dataset and preprocessing file against a fixed project revision. Use the SMS detector in Part 5. No Drive mount is needed.
+
+## Local setup
+
+Use Python 3.12 from the repository root. Activate the environment with `.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on macOS/Linux after creating it.
+
+```sh
+python -m venv .venv
+# Activate as described above before continuing
 python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-Use the Python version supported by the pinned requirements. The saved models were generated with scikit-learn 1.9.1; loading them with a different version can generate compatibility warnings or incorrect behavior.
+Saved pipelines use scikit-learn 1.9.1. Colab trains fresh pipelines in its own environment.
 
 ## Run
 
@@ -60,7 +66,7 @@ The cleaned dataset contains 5,159 messages (4,517 ham, 642 spam). A stratified 
 | Linear SVM | 0.9874 | 0.9832 | 0.9141 | 0.9474 | 0.9911 |
 | Logistic Regression | 0.9806 | 0.9737 | 0.8672 | 0.9174 | 0.9939 |
 
-The chosen model is Naive Bayes (highest held-out spam F1). It made two false-positive and eight false-negative predictions on the test set.
+Part 3 selects **Linear SVM (C = 10)** on the training split. Mean spam F1 was 0.9585 for SVM, 0.9511 for Naive Bayes and 0.9398 for logistic regression. See `results/validation.csv`. The selected pipeline flagged 2 legitimate texts and missed 11 spam texts. Naive Bayes scored higher on this test split. Earlier project versions had already examined these test results, so independent confirmation needs new data.
 
 ## Notes
 

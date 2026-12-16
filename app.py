@@ -1,6 +1,5 @@
 from pathlib import Path
 import joblib
-import numpy as np
 import pandas as pd
 import streamlit as st
 from preprocessing import normalize_text
@@ -20,10 +19,10 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 
 @st.cache_resource
 def load_best_model():
-    for candidate in ["best_model.joblib", "best_model.pkl", "Linear_SVM.joblib"]:
-        model_path = MODELS_DIR / candidate
-        if model_path.exists():
-            return joblib.load(model_path), candidate
+    path = MODELS_DIR / "best_model.joblib"
+    if path.exists():
+        pipeline = joblib.load(path)
+        return pipeline, type(pipeline.steps[-1][1]).__name__
     return None, None
 
 
@@ -58,20 +57,12 @@ def classify_message(model, raw_text: str):
     pred = model.predict([cleaned])[0]
     label = "Spam" if str(pred) in {"1", "spam", "Spam"} else "Ham"
 
-    confidence = None
-    if hasattr(model, "predict_proba"):
-        probs = model.predict_proba([cleaned])[0]
-        confidence = f"{float(np.max(probs)) * 100:.2f}%"
-    elif hasattr(model, "decision_function"):
-        margin = float(model.decision_function([cleaned])[0])
-        est_prob = 1.0 / (1.0 + np.exp(-margin))
-        confidence = f"{est_prob * 100:.2f}% (estimated from decision margin)"
-
-    return label, confidence, cleaned
+    margin = float(model.decision_function([cleaned])[0])
+    return label, margin, cleaned
 
 
-st.title("📩 SMS Spam Detection System")
-st.caption("CS432 AI project — quick SMS spam checker (messages aren't saved).")
+st.title("SMS Spam Detection System")
+st.caption("CS432 | Linear SVM trained on English messages")
 
 page = st.sidebar.radio(
     "Sections",
@@ -119,33 +110,32 @@ elif page == "SMS Detector":
         elif model is None:
             st.error("No model loaded. Check the `models/` folder.")
         else:
-            label, confidence, cleaned = classify_message(model, sms_text)
+            label, margin, cleaned = classify_message(model, sms_text)
             if label == "Spam":
                 st.error("Result: **Spam**")
             else:
                 st.success("Result: **Ham**")
 
-            if confidence:
-                st.info(f"Confidence Score: **{confidence}**")
-            else:
-                st.info("Confidence Score: Not available for this model.")
+            st.info(f"Linear SVM decision score: {margin:+.3f}")
+            st.caption("Positive scores indicate spam. This score is not a probability.")
 
             with st.expander("See cleaned text used by the model"):
                 st.code(cleaned if cleaned else "(empty)")
 
 elif page == "Dataset Analysis":
     st.subheader("Dataset Analysis")
+    st.caption("Raw counts before deduplication. Word clouds use training data only.")
     if df is not None:
         col_a, col_b = st.columns(2)
         col_a.write("**Messages per Class**")
         col_a.dataframe(
             df["label"].value_counts().rename_axis("Class").reset_index(name="Count"),
-            use_container_width=True,
+            width="stretch",
         )
         col_b.write("**Average Length (Characters)**")
         col_b.dataframe(
             df.groupby("label")["char_length"].mean().round(1).rename_axis("Class").reset_index(name="Avg Length"),
-            use_container_width=True,
+            width="stretch",
         )
 
     dataset_plots = [
@@ -157,20 +147,21 @@ elif page == "Dataset Analysis":
     for title, img_path in dataset_plots:
         if img_path.exists():
             st.markdown(f"**{title}**")
-            st.image(str(img_path), use_container_width=True)
+            st.image(str(img_path), width="stretch")
 
 elif page == "Model Performance":
     st.subheader("Model Performance")
+    st.write("Selected by five-fold spam F1: Linear SVM. The table shows test scores.")
     comp_df = load_results()
     if comp_df is not None:
-        st.dataframe(comp_df, use_container_width=True)
+        st.dataframe(comp_df, width="stretch")
     else:
         st.info("`results/model_comparison.csv` was not found.")
 
     perf_plots = [
         ("Model Comparison", FIGURES_DIR / "model_comparison.png"),
         ("ROC Curves", FIGURES_DIR / "roc_curves.png"),
-        ("Confusion Matrix", RESULTS_DIR / "confusion_matrix.png"),
+        ("Training validation scores", FIGURES_DIR / "validation.png"),
         ("Linear SVM Confusion Matrix", FIGURES_DIR / "svm_confusion_matrix.png"),
         ("Naive Bayes Confusion Matrix", FIGURES_DIR / "naive_bayes_confusion_matrix.png"),
         ("Logistic Regression Confusion Matrix", FIGURES_DIR / "logistic_regression_confusion_matrix.png"),
@@ -178,7 +169,7 @@ elif page == "Model Performance":
     for title, img_path in perf_plots:
         if img_path.exists():
             st.markdown(f"**{title}**")
-            st.image(str(img_path), use_container_width=True)
+            st.image(str(img_path), width="stretch")
 
 elif page == "About Project":
     st.subheader("About Project")
